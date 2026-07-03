@@ -46,3 +46,55 @@ Da questa osservazione, la visione si e' espansa: se migliaia di nodi esistono m
 
 Sprint 0a: **COMPLETATO** (tutti i file fondamentali scritti).
 Prossimo: Sprint 0b (infrastruttura monitoring — WireGuard + MeshMonitor deploy).
+
+---
+
+## 3 Luglio 2026 — Sessione 2: Sicurezza + definizione Sprint 0b operativo
+
+**Sessione:** Fix sicurezza `gh` CLI + definizione concreta prossimi passi implementativi.
+
+### Sicurezza — fix bypass 1Password
+
+1. **Problema identificato:** `gh` CLI aveva un token OAuth nel keyring macOS che consentiva push su GitHub senza autorizzazione biometrica 1Password. Bypass completo del modello di sicurezza.
+2. **Fix applicato:** `gh auth logout` — token rimosso dal keyring.
+3. **Verifica completa:** nessun altro canale bypass presente (no `GH_TOKEN` env, no `.netrc`, no git credential helper, no `.git-credentials`, no macOS Keychain entry per github.com).
+4. **Stato post-fix:** l'unica strada per pushare su GitHub o connettersi ai server è SSH → 1Password IdentityAgent → biometria Tore. Tutti gli host (ufficio + casa) confermati con `IdentityAgent` 1Password.
+5. **`gh auth login` non può essere eseguito da un agente** — richiede flusso browser interattivo.
+
+### Decisioni architetturali Sprint 0b
+
+1. **MeshCore gateway WiFi TCP (no USB su Proxmox):**
+   - Heltec V4 (HV401-PO) flashato con firmware `companion_radio_wifi`
+   - Si connette al WiFi casa, espone TCP :5000
+   - MeshMonitor si collega via rete — zero cavi USB sul server
+   - Documentato in `operations/monitoring-setup.md` Phase 2 (riscritto)
+
+2. **Reticulum: TCP prima, LoRa dopo:**
+   - `rnsd` su services-hub connesso alla testnet globale via TCP (immediato, zero hardware)
+   - Cron script "Reticulum Italia Watcher" monitora rmap.world/rns.fyi per nuovi nodi italiani
+   - Alert quando nodo appare entro 150km da Prato o corridoio Bologna-Firenze si attiva
+   - LoRa locale (RAK4631 con RNode firmware) si aggiunge quando il watcher segnala il momento
+   - Decisione: NO agente AI per 4 nodi — logica deterministica sufficiente
+
+3. **Infrastruttura: tutto su services-hub LXC 111 (Docker), zero VM nuove:**
+   - LXC 111: 8 core, 8 GB RAM, Docker ready — sovradimensionato per il carico
+   - Stack OMI: docker-compose con MeshMonitor + PostgreSQL + Reticulum + watcher
+   - Stima risorse: ~1.5 core, ~1.2 GB RAM (margine 80%+)
+   - Scalabilità: si aumentano risorse LXC a caldo se necessario
+   - VM dedicata solo se Sprint 2 (AI Agents) richiede più risorse — non prima
+
+4. **Rimossi tempi inventati dal TODO_MASTER.md** — gli sprint hanno sequenza logica, il ritmo lo decide Tore.
+
+### Prossima sessione (Sprint 0b implementazione)
+
+Operazioni Tore (fisiche):
+- Flashare HV401-PO con firmware MeshCore `companion_radio_wifi` (WIFI_SSID, WIFI_PWD, TCP_PORT=5000)
+- Posizionare alimentato in portata rete MeshCore + WiFi casa
+- Assegnare IP statico via DHCP reservation pfSense
+
+Operazioni agente (su services-hub, richiede 1Password):
+- Deploy docker-compose OMI (MeshMonitor + Reticulum stack)
+- Configurare MeshMonitor: source MQTT (Meshtastic GW8) + source TCP (MeshCore HV401-PO)
+- Configurare rnsd con connessione testnet TCP
+- Scrivere e attivare watcher cron Reticulum Italia
+- Validare ricezione telemetria da entrambi i protocolli

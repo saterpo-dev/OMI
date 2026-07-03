@@ -84,22 +84,109 @@ docker compose up -d
 ### Expected Result
 All Meshtastic nodes visible from CLI5/CLI8 gateways (80+ nodes in Tuscany) appear in MeshMonitor with real-time telemetry. This is the foundation for OMI optimization analysis.
 
-## Phase 2: MeshCore Monitoring (requires TCP bridge or future MQTT)
+## Phase 2: MeshCore Monitoring (WiFi TCP — zero USB)
 
-### Option A: TCP bridge via physical USB host (now)
+### Soluzione: Companion WiFi TCP nativo
 
-1. Connect MeshCore companion (e.g. HV401-PO Heltec V4) via USB to Proxmox host or NUC
-2. Run TCP-to-serial bridge exposing companion on TCP port
-3. Configure MeshMonitor env-var to connect to `tcp://proxmox-ip:4403`
+MeshCore Companion firmware (`companion_radio_wifi`) su ESP32/ESP32-S3 espone un server TCP
+sulla rete WiFi locale. MeshMonitor si connette direttamente via LAN — nessun cavo USB al server.
 
-### Option B: Wait for MeshCore MQTT support (cleaner, future)
+**Hardware:** Heltec V4 (ESP32-S3) — supporta WiFi TCP nativamente.
+**Radio designata:** HV401-PO (IU5VMI-CLI-HV401-PO)
 
-MeshMonitor roadmap includes MQTT source for MeshCore. When shipped:
-1. MeshCore gateway pushes to MQTT (similar to Meshtastic gateway model)
-2. MeshMonitor subscribes — identical pattern to Meshtastic
-3. Zero USB, fully VM-compatible
+### Setup
 
-**OMI recommendation:** Start with Meshtastic monitoring (Phase 1) immediately. Add MeshCore when MQTT support ships or if TCP bridge is convenient.
+1. **Flash firmware WiFi companion su HV401-PO:**
+   - Build flags: `WIFI_SSID="<rete-casa>"`, `WIFI_PWD="<password>"`, `TCP_PORT=5000`
+   - Firmware: MeshCore `companion_radio_wifi` (v1.16.0+)
+   - Il dispositivo si connette al WiFi e ascolta su TCP :5000
+
+2. **Posizionamento:**
+   - Alimentato (USB-C, no batteria), in portata della rete MeshCore
+   - Connesso al WiFi casa (192.168.0.0/24)
+   - IP statico assegnato via DHCP reservation su pfSense
+
+3. **Configurare MeshMonitor:**
+   - Dashboard → Sources → Add Source → MeshCore → TCP
+   - Host: `192.168.0.X` (IP del Heltec V4)
+   - Port: `5000`
+   - MeshMonitor 4.5.1+ supporta aggiunta TCP da UI senza restart
+
+4. **Docker Compose alternativa (env-var bootstrap):**
+```yaml
+services:
+  meshmonitor:
+    environment:
+      - MESHCORE_ENABLED=true
+      - MESHCORE_TCP_HOST=192.168.0.X
+      - MESHCORE_TCP_PORT=5000
+```
+
+### Validazione
+
+- Nodi MeshCore visibili nella dashboard MeshMonitor
+- Telemetria (RSSI, battery, GPS) che fluisce
+- Contacts e neighbours popolati
+
+### Note
+
+- Solo Companion class supporta TCP. Repeater è USB-only.
+- La libreria Python `meshcore` (richiesta da MeshMonitor) supporta `TCPConnection`.
+- RAK4631 (NRF52) NON supporta WiFi — solo Heltec V4 / ESP32-based boards.
+- Alternativa fallback: `ser2net` su qualsiasi host con USB → TCP bridge (se WiFi non raggiungibile).
+
+## Phase 3: Reticulum Monitoring (TCP, zero hardware)
+
+### Architettura
+
+Reticulum in Toscana non ha nodi LoRa attivi (nodi Italia: Salerno, Brescia, Treviso, Genova).
+Strategia: monitoring via TCP della rete globale + watcher automatico per sapere quando attivarsi.
+
+### Setup
+
+1. **Deploy `rnsd` su services-hub (Docker):**
+```yaml
+services:
+  reticulum:
+    build: ./reticulum
+    volumes:
+      - reticulum-data:/root/.reticulum
+```
+
+Config `~/.reticulum/config`:
+```ini
+[reticulum]
+  enable_transport = yes
+
+[interfaces]
+  [[RNS Testnet Dublin]]
+    type = TCPClientInterface
+    enabled = yes
+    target_host = dublin.connect.reticulum.network
+    target_port = 4965
+
+  [[RNS Testnet Frankfurt]]
+    type = TCPClientInterface
+    enabled = yes
+    target_host = frankfurt.connect.reticulum.network
+    target_port = 4965
+```
+
+2. **rns-mesh-observer** nello stesso container — espone REST API per topologia e peer.
+
+3. **Cron watcher "Reticulum Italia"** (Python, giornaliero):
+   - Scrape rns.fyi / rmap.world per nodi italiani
+   - Calcolo distanza geografica da Prato (43.88°N, 11.10°E)
+   - Alert email se: nuovo nodo entro 150km, o corridoio Bologna-Firenze attivo
+   - Logica deterministica, zero token LLM
+
+### Evoluzione → LoRa locale
+
+Quando il watcher segnala il momento:
+- Flash RAK4631 con RNode firmware (`rnodeconf --autoinstall`)
+- Collegare USB a host dedicato (Pi o services-hub con USB passthrough)
+- Aggiungere `RNodeInterface` alla config Reticulum (freq 869.525 MHz, BW 125 kHz, SF 8)
+- Diventare il primo nodo Reticulum LoRa in Toscana
 
 ## Data Retention & Storage
 
