@@ -2,6 +2,107 @@
 
 ---
 
+## 6 Luglio 2026 (sera) — Sprint WP completato: 3 white paper scritti
+
+**Sessione:** Scrittura completa dei tre documenti white paper enterprise, con tutto il materiale della chat ChatGPT integrato.
+
+### Documenti prodotti
+
+1. **`docs/WHITE_PAPER_OMI_IT.md`** (versione territorio, ~12 pagine)
+   - Target: ARI, comuni, province, proprietari siti, Protezione Civile, volontari
+   - Apre con il Paradosso della Corsica riscritto correttamente: hotel San Florent, golfo, 200km, ACK mancanti (non hop insufficienti), tono professionale da CTO
+   - Sezione monitoring dettagliata: 7 agenti AI nominati con funzione, MeshMonitor, Digital Twin, 3 livelli telemetria hardware, esempi concreti di output
+   - Scope: completare Toscana → sperare regioni limitrofe → nazionale. Zero Europa.
+   - Siti: non elencati, scritto che sono gia noti (stessi dei ripetitori radio/TV)
+   - Partecipazione: invito aperto semplice, nessun livello, nessun portale
+   - Contatto: s.terranova@icloud.com
+
+2. **`docs/WHITE_PAPER_OMI_IT_TECH.md`** (versione tecnica italiana, ~10 pagine)
+   - Target: universita, centri di ricerca, ingegneri, partner tecnici nazionali
+   - Schema DB normalizzato con campi e tipi
+   - Modello ITM + SRTM: parametri, output, opportunita calibrazione
+   - 7 agenti AI con tabella I/O/periodicita
+   - Digital Twin: schema JSON completo di esempio
+   - Nodo V3: diagramma ASCII architettura, INA3221 triple-channel, capacita remote
+   - 8 temi tesi per livello (triennale/magistrale/PhD)
+   - Compatibilita finanziamenti: Horizon Europe, PRIN, POR FESR, ESA
+   - Appendice con riferimenti tecnici (ITM paper, SX1262, SRTM, TimescaleDB)
+
+3. **`docs/WHITE_PAPER_OMI_EN.md`** (International Partnership, ~10 pagine)
+   - Target: hardware vendor internazionali, community open source, universita estere
+   - Introduce OMI da zero (non assume conoscenza pregressa)
+   - 7-layer architecture spiegata
+   - AI NOC con 7 agenti
+   - Hardware Reference Architecture (3 classi + V3 schematic)
+   - OMI Certification Lab + Antenna Qualification Program
+   - Partnership levels: Evaluation / Technical / Strategic
+   - Lista manufacturer rilevanti (RAK, Heltec, Seeed, Waveshare, Semtech, Nordic, Panasonic, ALFA, Taoglas)
+   - Sezione community open source: come contribuire, governance RFC
+   - Contatto: s.terranova@icloud.com
+
+### Direttive chiave di Tore incorporate
+
+- Tono: servizio pubblico, concreto, non commerciale, non megalomane, professionale, dettagliato
+- Versione EN deve comunque fare introduzione completa (non dare per scontato che conoscano OMI)
+- Versione tecnica italiana separata per universita (non dire "per voi parliamo solo in inglese")
+- Email personale icloud.com — zero riferimenti aziendali ACS
+- Questi documenti sono critici: vanno scritti PRIMA di qualsiasi riga di codice
+- Ogni info e direttiva deve essere memorizzata in MCP, journal, TODO
+
+### Prossimi step
+
+- Review di Tore sui 3 documenti
+- Eventuali correzioni/integrazioni
+- Sprint 0b (monitoring infrastructure) quando i WP sono approvati
+
+---
+
+## 6 Luglio 2026 — Recupero integrale materiale ChatGPT + preparazione riscrittura white paper
+
+**Sessione:** Recupero, analisi e memorizzazione della conversazione completa ChatGPT (vacanza Corsica, 10 parti) per uso come base del white paper enterprise.
+
+### Materiale recuperato e salvato
+
+Il contenuto integrale della conversazione ChatGPT (che Tore aveva avuto durante la vacanza in Corsica) e' stato incollato in 10 parti e salvato come riferimento strutturato in:
+- `/Users/tore/Projects/OMI/docs/CHATGPT_CORSICA_ANALYSIS_RAW.md` — documento di riferimento interno (non pubblico)
+
+### Contenuto chiave estratto (10 sezioni)
+
+1. **Strategia siti e partner:** tralicci operatori = no; siti radioamatoriali e proprietari privati = soluzione migliore; cercare partner non tralicci; dorsale regionale con gestori diversi per sito
+2. **Repeater Montalbano:** coordinate 43.7995N/10.9736E (Pietramarina/San Baronto), tipo Repeater, path Flood, visibile dalla Corsica a 182km; schema dorsale Prato→Poggio Castiglioni→Montalbano→costa
+3. **Hardware/batterie:** 3x Panasonic NCR18650GA (10.5Ah/38-39Wh), NON passare a LiFePO4, sistema gia funzionante 2 anni; standardizzare piattaforma come WISP professionali
+4. **Telemetria 3 livelli:** L1=MAX17048+INA226+BME280, L2=INA3221 triple, L3=Pi Zero 2W+LTE+VPN (solo siti chiave)
+5. **AI NOC:** 7 agenti (RF, Routing, Energy, Topological, Predictive, Planning, Maintenance); Digital Twin per ogni nodo; AI mai nel path critico
+6. **LoRaWAN vs Mesh:** gateway LoRaWAN inutile per noi; Nodo V3 = Edge Node (radio + Pi + LTE + VPN + AI + Digital Twin)
+7. **Draft Vision 0.1:** architettura 5 layer, principi (open source, neutralita tecnologica, protocol agnostic, federazione), hardware classes A/B/C, Antenna Qualification Program, OMI Certification Lab, partnership tecnologiche, manifesto 11 principi
+8. **Fasi implementative:** 6 fasi (costituzione→integrazione→system engineering→white paper→portale→sito pilota); regola n.1 ogni scelta documentata
+9. **Test preferiti Meshtastic:** BUCC ai preferiti di PON3/PON4 (solo CLIENT_BASE, una variabile alla volta)
+10. **Analisi progetti esistenti:** Meshtastic=radio access layer maturo; MeshCore=secondo layer in costruzione; Reticulum=transport fabric futuro; ATAK=modulo emergenza; HA=fuori core
+
+### MCP Memory aggiornata
+
+4 entita create nel knowledge graph:
+- `OMI-ChatGPT-Corsica-Analysis` (reference_document)
+- `OMI-Dorsale-Toscana-Siti` (infrastructure_plan)
+- `OMI-Nodo-V3-Enterprise` (hardware_design)
+- `OMI-AI-Architecture` (software_architecture)
+
+### Feedback critico su white paper precedente (da Tore, 3 Lug 2026)
+
+Il white paper IT scritto nella sessione precedente aveva questi difetti gravi:
+1. **Corsica Paradox:** scritto male, contraddizioni (hotel non scoglio, ACK non hop, 200km non 10km, golfo San Florent)
+2. **Siti espansione:** NON elencare siti specifici, dire solo che i siti migliori sono gia noti (ripetitori radioamatoriali/TV)
+3. **Monitoring:** liquidato in 2 righe con "AI" generico senza dettaglio — serve tutta l'architettura AI (7 agenti, MeshMonitor, Digital Twin)
+4. **Email:** usare s.terranova@icloud.com (privata), MAI aziendale (sembrerebbe trappola commerciale)
+5. **Scope geografico:** troppo Europa, poco Italia/Toscana — dire che vogliamo completare rete toscana, sperare che regioni limitrofe si uniscano, poi nazionale; Europa non interessa a nessuno
+6. **Tono:** sembrava "ragazzo che ha studiato poco", servono professionalita e dettaglio
+
+### Prossimo step
+
+Riscrittura completa WHITE_PAPER_OMI_IT.md usando TUTTO il materiale sopra. Versione EN dopo.
+
+---
+
 ## 3 Luglio 2026 — Fondazione progetto (Sprint 0a completato)
 
 **Sessione:** Definizione architettura definitiva + creazione repository completo.

@@ -1,6 +1,6 @@
 # TODO_MASTER.md — OMI (Open Mesh Infrastructure)
 
-**Ultimo aggiornamento:** 3 Luglio 2026
+**Ultimo aggiornamento:** 6 Luglio 2026
 
 ---
 
@@ -16,6 +16,35 @@
 - [x] operations/monitoring-setup.md — guida deploy MeshMonitor
 - [x] TODO_MASTER.md + PROJECT_JOURNAL.md + AGENTS.md + LICENSE
 - [x] Commit iniziale e push su GitHub
+
+## Sprint WP — White Paper Enterprise [COMPLETATO 6 Lug 2026]
+
+- [x] Recupero integrale materiale ChatGPT Corsica (10 parti, salvato in docs/CHATGPT_CORSICA_ANALYSIS_RAW.md)
+- [x] Memorizzazione in MCP (4 entita: dorsale siti, nodo V3, AI architecture, reference doc)
+- [x] Riscrittura completa WHITE_PAPER_OMI_IT.md (versione territorio: ARI, comuni, siti, PC, volontari — ~12 pagine)
+  - Paradosso Corsica riscritto: hotel San Florent, golfo, ACK mancanti (non hop), 200km, tono professionale
+  - Monitoring dettagliato: 7 agenti AI, MeshMonitor, Digital Twin, 3 livelli telemetria
+  - Scope: Toscana → regioni limitrofe → nazionale (zero Europa)
+  - Siti: non elencati, detto che sono gia noti (radioamatori/TV)
+  - Contatto: s.terranova@icloud.com
+  - Partecipazione: invito aperto senza livelli strutturati ne portale
+- [x] Creazione WHITE_PAPER_OMI_IT_TECH.md (versione tecnica italiana: universita, ricerca, partner nazionali — ~10 pagine)
+  - Architettura 7 livelli con schema normalizzato DB
+  - Schema data pipeline completo (PostgreSQL + TimescaleDB)
+  - Modello RF ITM + SRTM dettagliato
+  - 7 agenti con tabella I/O
+  - Digital Twin schema JSON
+  - Nodo V3 reference design con diagramma
+  - Opportunita tesi per livello (triennale/magistrale/PhD) — 8 temi
+  - Compatibilita programmi finanziamento (Horizon, PRIN, POR FESR, ESA)
+- [x] Riscrittura completa WHITE_PAPER_OMI_EN.md (International Partnership — ~10 pagine)
+  - Introduzione completa OMI per chi non conosce il progetto
+  - Problema → soluzione → architettura → certificazione → partnership
+  - Partnership levels (Evaluation / Technical / Strategic)
+  - OMI Certification Lab + Antenna Qualification Program
+  - Hardware Reference Architecture (3 classi + V3 schematic)
+  - Open-source community contribution guidelines
+  - Governance RFC process
 
 ## Sprint 0b — Monitoring Infrastructure
 
